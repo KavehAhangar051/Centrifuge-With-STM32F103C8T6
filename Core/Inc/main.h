@@ -15,10 +15,9 @@ extern "C" {
 
 #include "stm32f1xx_hal.h"
 
-/* Global RPM value for Keil Watch / other application modules. */
+extern TIM_HandleTypeDef htim2;
 extern volatile uint32_t motor_rpm;
 extern volatile uint32_t hall_pulse_count;
-extern volatile uint32_t hall_capture_overrun_count;
 
 void Error_Handler(void);
 
