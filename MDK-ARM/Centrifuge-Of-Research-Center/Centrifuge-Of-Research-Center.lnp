@@ -1,0 +1,21 @@
+--cpu Cortex-M3
+"centrifuge-of-research-center\startup_stm32f103xb.o"
+"centrifuge-of-research-center\main.o"
+"centrifuge-of-research-center\stm32f1xx_it.o"
+"centrifuge-of-research-center\stm32f1xx_hal_msp.o"
+"centrifuge-of-research-center\stm32f1xx_hal_gpio_ex.o"
+"centrifuge-of-research-center\stm32f1xx_hal.o"
+"centrifuge-of-research-center\stm32f1xx_hal_rcc.o"
+"centrifuge-of-research-center\stm32f1xx_hal_rcc_ex.o"
+"centrifuge-of-research-center\stm32f1xx_hal_gpio.o"
+"centrifuge-of-research-center\stm32f1xx_hal_dma.o"
+"centrifuge-of-research-center\stm32f1xx_hal_cortex.o"
+"centrifuge-of-research-center\stm32f1xx_hal_pwr.o"
+"centrifuge-of-research-center\stm32f1xx_hal_flash.o"
+"centrifuge-of-research-center\stm32f1xx_hal_flash_ex.o"
+"centrifuge-of-research-center\stm32f1xx_hal_exti.o"
+"centrifuge-of-research-center\system_stm32f1xx.o"
+--strict --scatter "Centrifuge-Of-Research-Center\Centrifuge-Of-Research-Center.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "Centrifuge-Of-Research-Center.map" -o Centrifuge-Of-Research-Center\Centrifuge-Of-Research-Center.axf

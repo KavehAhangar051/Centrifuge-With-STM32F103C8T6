@@ -1,0 +1,158 @@
+<html>
+<body>
+<pre>
+<h1>µVision Build Log</h1>
+<h2>Tool Versions:</h2>
+IDE-Version: µVision V5.43.1.0
+Copyright (C) 2025 ARM Ltd and ARM Germany GmbH. All rights reserved.
+License Information: Kaveh Ahangar, KKS, LIC=7YKYW-Q8FX5-8YRVV-P1HAW-25WIR-L9TX3
+ 
+Tool Versions:
+Toolchain:       MDK-ARM Professional  Version: 5.43.0.0
+Toolchain Path:  C:\Users\Kaveh\AppData\Local\Keil_v5\ARM\ARMCLANG\Bin
+C Compiler:      ArmClang.exe V6.24
+Assembler:       Armasm.exe V6.24
+Linker/Locator:  ArmLink.exe V6.24
+Library Manager: ArmAr.exe V6.24
+Hex Converter:   FromElf.exe V6.24
+CPU DLL:         SARMCM3.DLL V5.43.0.0
+Dialog DLL:      DCM.DLL V1.17.5.0
+Target DLL:      STLink\ST-LINKIII-KEIL_SWO.dll V3.3.1.0
+Dialog DLL:      TCM.DLL V1.56.6.0
+ 
+<h2>Project:</h2>
+C:\Users\Kaveh\Desktop\Centrifuge\Centrifuge-With-STM32F103C8T6\MDK-ARM\Centrifuge-Of-Research-Center.uvprojx
+Project File Date:  12/06/2026
+
+<h2>Output:</h2>
+*** Using Compiler 'V6.24', folder: 'C:\Users\Kaveh\AppData\Local\Keil_v5\ARM\ARMCLANG\Bin'
+Rebuild target 'Centrifuge-Of-Research-Center'
+assembling startup_stm32f103xb.s...
+../Core/Src/stm32f1xx_it.c(9): warning: In file included from...
+../Core/Inc\main.h(18): error: unknown type name 'TIM_HandleTypeDef'
+   18 | extern TIM_HandleTypeDef htim2;
+      |        ^
+../Core/Src/stm32f1xx_it.c(26): error: call to undeclared function 'HAL_TIM_IRQHandler'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+   26 |   HAL_TIM_IRQHandler(&htim2);
+      |   ^
+2 errors generated.
+compiling stm32f1xx_it.c...
+../Core/Src/stm32f1xx_hal_msp.c(9): warning: In file included from...
+../Core/Inc\main.h(18): error: unknown type name 'TIM_HandleTypeDef'
+   18 | extern TIM_HandleTypeDef htim2;
+      |        ^
+../Core/Src/stm32f1xx_hal_msp.c(19): error: unknown type name 'TIM_HandleTypeDef'
+   19 | void HAL_TIM_Base_MspInit(TIM_HandleTypeDef *htim_base)
+      |                           ^
+../Core/Src/stm32f1xx_hal_msp.c(29): error: unknown type name 'TIM_HandleTypeDef'
+   29 | void HAL_TIM_IC_MspInit(TIM_HandleTypeDef *htim_ic)
+      |                         ^
+3 errors generated.
+compiling stm32f1xx_hal_msp.c...
+../Core/Src/main.c(9): warning: In file included from...
+../Core/Inc\main.h(18): error: unknown type name 'TIM_HandleTypeDef'
+   18 | extern TIM_HandleTypeDef htim2;
+      |        ^
+../Core/Src/main.c(11): error: unknown type name 'TIM_HandleTypeDef'
+   11 | TIM_HandleTypeDef htim2;
+      | ^
+../Core/Src/main.c(39): error: call to undeclared function '__HAL_TIM_GET_FLAG'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+   39 |   if ((__HAL_TIM_GET_FLAG(&htim2, TIM_FLAG_UPDATE) != RESET) &&
+      |        ^
+../Core/Src/main.c(39): error: use of undeclared identifier 'TIM_FLAG_UPDATE'
+   39 |   if ((__HAL_TIM_GET_FLAG(&htim2, TIM_FLAG_UPDATE) != RESET) &&
+      |                                   ^
+../Core/Src/main.c(48): error: unknown type name 'TIM_HandleTypeDef'
+   48 | void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+      |                                    ^
+../Core/Src/main.c(56): error: unknown type name 'TIM_HandleTypeDef'
+   56 | void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+      |                                 ^
+../Core/Src/main.c(62): error: use of undeclared identifier 'HAL_TIM_ACTIVE_CHANNEL_1'
+   62 |   if ((htim->Instance != TIM2) || (htim->Channel != HAL_TIM_ACTIVE_CHANNEL_1))
+      |                                                     ^
+../Core/Src/main.c(67): error: call to undeclared function 'HAL_TIM_ReadCapturedValue'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+   67 |   capture_value = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_1);
+      |                   ^
+../Core/Src/main.c(67): error: use of undeclared identifier 'TIM_CHANNEL_1'
+   67 |   capture_value = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_1);
+      |                                                   ^
+../Core/Src/main.c(101): error: call to undeclared function 'HAL_TIM_Base_Start_IT'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  101 |   if (HAL_TIM_Base_Start_IT(&htim2) != HAL_OK)
+      |       ^
+../Core/Src/main.c(101): note: did you mean 'HAL_DMA_Start_IT'?
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(378): note: 'HAL_DMA_Start_IT' declared here
+  378 | HAL_StatusTypeDef HAL_DMA_Start_IT(DMA_HandleTypeDef *hdma, uint32_t SrcAddress, uint32_t DstAddress, uint32_t DataLength);
+      |                   ^
+../Core/Src/main.c(106): error: call to undeclared function 'HAL_TIM_IC_Start_IT'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  106 |   if (HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_1) != HAL_OK)
+      |       ^
+../Core/Src/main.c(106): error: use of undeclared identifier 'TIM_CHANNEL_1'
+  106 |   if (HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_1) != HAL_OK)
+      |                                   ^
+../Core/Src/main.c(151): error: use of undeclared identifier 'TIM_ClockConfigTypeDef'
+  151 |   TIM_ClockConfigTypeDef clock_source = {0};
+      |   ^
+../Core/Src/main.c(152): error: expected ';' after expression
+  152 |   TIM_IC_InitTypeDef input_capture = {0};
+      |                     ^
+      |                     ;
+../Core/Src/main.c(152): error: use of undeclared identifier 'TIM_IC_InitTypeDef'
+  152 |   TIM_IC_InitTypeDef input_capture = {0};
+      |   ^
+../Core/Src/main.c(152): error: use of undeclared identifier 'input_capture'
+  152 |   TIM_IC_InitTypeDef input_capture = {0};
+      |                      ^
+../Core/Src/main.c(152): error: expected expression
+  152 |   TIM_IC_InitTypeDef input_capture = {0};
+      |                                      ^
+../Core/Src/main.c(156): error: use of undeclared identifier 'TIM_COUNTERMODE_UP'
+  156 |   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
+      |                            ^
+../Core/Src/main.c(158): error: use of undeclared identifier 'TIM_CLOCKDIVISION_DIV1'
+  158 |   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+      |                              ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated.
+compiling main.c...
+compiling stm32f1xx_hal_gpio_ex.c...
+compiling stm32f1xx_hal.c...
+compiling stm32f1xx_hal_gpio.c...
+compiling stm32f1xx_hal_rcc_ex.c...
+compiling stm32f1xx_hal_rcc.c...
+compiling stm32f1xx_hal_pwr.c...
+compiling stm32f1xx_hal_cortex.c...
+compiling stm32f1xx_hal_dma.c...
+compiling stm32f1xx_hal_flash.c...
+compiling stm32f1xx_hal_exti.c...
+compiling stm32f1xx_hal_flash_ex.c...
+compiling system_stm32f1xx.c...
+"Centrifuge-Of-Research-Center\Centrifuge-Of-Research-Center.axf" - 24 Error(s), 0 Warning(s).
+
+<h2>Software Packages used:</h2>
+
+Package Vendor: ARM
+                https://www.keil.com/pack/ARM.CMSIS.6.2.0.pack
+                ARM::CMSIS@6.2.0
+                CMSIS (Common Microcontroller Software Interface Standard)
+   * Component: CORE Version: 6.1.1
+
+Package Vendor: Keil
+                https://www.keil.com/pack/Keil.STM32F1xx_DFP.2.4.1.pack
+                Keil::STM32F1xx_DFP@2.4.1
+                STMicroelectronics STM32F1 Series Device Support, Drivers and Examples
+
+<h2>Collection of Component include folders:</h2>
+  ./RTE/_Centrifuge-Of-Research-Center
+  C:/Users/Kaveh/AppData/Local/Arm/Packs/ARM/CMSIS/6.2.0/CMSIS/Core/Include
+  C:/Users/Kaveh/AppData/Local/Arm/Packs/Keil/STM32F1xx_DFP/2.4.1/Device/Include
+
+<h2>Collection of Component Files used:</h2>
+
+   * Component: ARM::CMSIS:CORE@6.1.1
+      Include file:  CMSIS/Core/Include/tz_context.h
+Target not created.
+Build Time Elapsed:  00:00:01
+</pre>
+</body>
+</html>
