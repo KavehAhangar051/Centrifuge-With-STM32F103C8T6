@@ -43,3 +43,19 @@ void HAL_TIM_IC_MspInit(TIM_HandleTypeDef *htim_ic)
     HAL_NVIC_EnableIRQ(TIM2_IRQn);
   }
 }
+
+void HAL_TIM_PWM_MspInit(TIM_HandleTypeDef *htim_pwm)
+{
+  if (htim_pwm->Instance == TIM3)
+  {
+    GPIO_InitTypeDef gpio = {0};
+    __HAL_RCC_TIM3_CLK_ENABLE();
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+
+    /* TIM3_CH1 PWM output: PA6, alternate-function push-pull. */
+    gpio.Pin = GPIO_PIN_6;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOA, &gpio);
+  }
+}

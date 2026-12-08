@@ -7,12 +7,16 @@
   */
 /* USER CODE END Header */
 #include "main.h"
+#include "motor_control.h"
 
 TIM_HandleTypeDef htim2;
+TIM_HandleTypeDef htim3;
 
 /* USER CODE BEGIN PV */
 volatile uint32_t motor_rpm = 0U;
 volatile uint32_t hall_pulse_count = 0U;
+volatile uint16_t motor_target_rpm = 500U;
+volatile uint8_t motor_control_fault = 0U;
 
 #define HALL_PULSES_PER_REVOLUTION  1U
 #define HALL_MIN_EDGE_INTERVAL_US   2000U
@@ -24,11 +28,24 @@ static volatile uint32_t tim2_overflow_count = 0U;
 static uint32_t previous_capture_us = 0U;
 static volatile uint8_t first_capture_received = 0U;
 static volatile uint32_t last_valid_pulse_ms = 0U;
+static volatile uint8_t motor_feedback_seen = 0U;
+static MotorControl_t motor_controller;
+static float filtered_motor_rpm = 0.0f;
+static uint32_t motor_start_tick = 0U;
+static uint32_t last_control_tick = 0U;
+static uint16_t motor_pwm_permille = 0U;
+
+#define MOTOR_CONTROL_PERIOD_MS       50U
+#define MOTOR_FEEDBACK_TIMEOUT_MS     1500U
+#define MOTOR_STARTUP_TIMEOUT_MS      5000U
+#define MOTOR_MAX_TARGET_RPM          3000U
+#define MOTOR_PWM_TIMER_PERIOD        399U
 /* USER CODE END PV */
 
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_TIM2_Init(void);
+static void MX_TIM3_Init(void);
 
 /* USER CODE BEGIN 0 */
 static uint32_t TIM2_GetCaptureTimestamp(uint32_t capture_value)
@@ -87,6 +104,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 
   previous_capture_us = current_capture_us;
   last_valid_pulse_ms = HAL_GetTick();
+  motor_feedback_seen = 1U;
   hall_pulse_count++;
 }
 /* USER CODE END 0 */
@@ -97,6 +115,17 @@ int main(void)
   SystemClock_Config();
   MX_GPIO_Init();
   MX_TIM2_Init();
+  MX_TIM3_Init();
+
+  MotorControl_Init(&motor_controller);
+  motor_start_tick = HAL_GetTick();
+  last_control_tick = motor_start_tick;
+
+  __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 0U);
+  if (HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1) != HAL_OK)
+  {
+    Error_Handler();
+  }
 
   if (HAL_TIM_Base_Start_IT(&htim2) != HAL_OK)
   {
@@ -110,11 +139,65 @@ int main(void)
 
   while (1)
   {
+    uint32_t now = HAL_GetTick();
+
     if ((first_capture_received != 0U) &&
-        ((HAL_GetTick() - last_valid_pulse_ms) >= HALL_SIGNAL_TIMEOUT_MS))
+        ((now - last_valid_pulse_ms) >= HALL_SIGNAL_TIMEOUT_MS))
     {
       motor_rpm = 0U;
       first_capture_received = 0U;
+    }
+
+    if (motor_target_rpm == 0U)
+    {
+      motor_control_fault = 0U;
+      motor_feedback_seen = 0U;
+      motor_start_tick = now;
+    }
+    else
+    {
+      if ((motor_feedback_seen != 0U) &&
+          ((now - last_valid_pulse_ms) > MOTOR_FEEDBACK_TIMEOUT_MS))
+      {
+        motor_control_fault = 1U;
+      }
+      else if ((motor_feedback_seen == 0U) &&
+               ((now - motor_start_tick) > MOTOR_STARTUP_TIMEOUT_MS))
+      {
+        motor_control_fault = 1U;
+      }
+    }
+
+    if ((now - last_control_tick) >= MOTOR_CONTROL_PERIOD_MS)
+    {
+      uint32_t elapsed_ms = now - last_control_tick;
+      float elapsed_seconds = (float)elapsed_ms / 1000.0f;
+      uint16_t safe_target = motor_target_rpm;
+
+      last_control_tick = now;
+      if (safe_target > MOTOR_MAX_TARGET_RPM)
+      {
+        safe_target = MOTOR_MAX_TARGET_RPM;
+      }
+
+      /* First-order low-pass filter suppresses capture jitter. */
+      filtered_motor_rpm += 0.25f * ((float)motor_rpm - filtered_motor_rpm);
+
+      if (motor_control_fault != 0U)
+      {
+        MotorControl_Reset(&motor_controller);
+        motor_pwm_permille = 0U;
+      }
+      else
+      {
+        motor_pwm_permille = MotorControl_Update(&motor_controller,
+                                                  safe_target,
+                                                  filtered_motor_rpm,
+                                                  elapsed_seconds);
+      }
+
+      __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1,
+          ((uint32_t)motor_pwm_permille * MOTOR_PWM_TIMER_PERIOD) / 1000U);
     }
   }
 }
@@ -179,6 +262,32 @@ static void MX_TIM2_Init(void)
   input_capture.ICPrescaler = TIM_ICPSC_DIV1;
   input_capture.ICFilter = 4U;
   if (HAL_TIM_IC_ConfigChannel(&htim2, &input_capture, TIM_CHANNEL_1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+}
+
+static void MX_TIM3_Init(void)
+{
+  TIM_OC_InitTypeDef pwm_config = {0};
+
+  htim3.Instance = TIM3;
+  htim3.Init.Prescaler = 0U;
+  htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim3.Init.Period = MOTOR_PWM_TIMER_PERIOD;
+  htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+
+  if (HAL_TIM_PWM_Init(&htim3) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  pwm_config.OCMode = TIM_OCMODE_PWM1;
+  pwm_config.Pulse = 0U;
+  pwm_config.OCPolarity = TIM_OCPOLARITY_HIGH;
+  pwm_config.OCFastMode = TIM_OCFAST_DISABLE;
+  if (HAL_TIM_PWM_ConfigChannel(&htim3, &pwm_config, TIM_CHANNEL_1) != HAL_OK)
   {
     Error_Handler();
   }

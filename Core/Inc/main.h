@@ -16,6 +16,9 @@ extern "C" {
 #include "stm32f1xx_hal.h"
 
 extern TIM_HandleTypeDef htim2;
+extern TIM_HandleTypeDef htim3;
+extern volatile uint16_t motor_target_rpm;
+extern volatile uint8_t motor_control_fault;
 extern volatile uint32_t motor_rpm;
 extern volatile uint32_t hall_pulse_count;
 
