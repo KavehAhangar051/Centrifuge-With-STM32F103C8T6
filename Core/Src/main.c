@@ -180,6 +180,13 @@ int main(void)
         safe_target = MOTOR_MAX_TARGET_RPM;
       }
 
+      /* Latch a stop if measured speed exceeds target by 20% + 50 RPM. */
+      if ((safe_target > 0U) &&
+          (motor_rpm > ((uint32_t)safe_target + (safe_target / 5U) + 50U)))
+      {
+        motor_control_fault = 1U;
+      }
+
       /* First-order low-pass filter suppresses capture jitter. */
       filtered_motor_rpm += 0.25f * ((float)motor_rpm - filtered_motor_rpm);
 
